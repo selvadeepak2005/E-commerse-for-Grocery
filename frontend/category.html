@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories - GroceryHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-orange: #4CAF50;
+            --secondary-green: #2E7D32;
+            --accent-green: #81C784;
+            --success-green: #388e3c;
+            --bg-light: #f8f9fa;
+            --text-dark: #212529;
+            --text-muted: #6c757d;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        .navbar {
+            background: var(--primary-orange) !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            color: white !important;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .nav-link {
+            color: white !important;
+            margin: 0 10px;
+            transition: color 0.3s;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-orange) !important;
+        }
+
+        .category-selector {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin: 20px auto;
+            max-width: 1200px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .category-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border-color: var(--primary-orange);
+        }
+
+        .category-card.selected {
+            border-color: var(--primary-orange);
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8f0ff 100%);
+            transform: scale(1.02);
+        }
+
+        .category-icon {
+            font-size: 3rem;
+            color: var(--primary-orange);
+            margin-bottom: 15px;
+        }
+
+        .category-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .category-description {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0;
+        }
+
+        .products-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin: 20px auto;
+            max-width: 1200px;
+            display: none;
+        }
+
+        .products-container.active {
+            display: block;
+        }
+
+        .products-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--bg-light);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: var(--bg-light);
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .product-description {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .product-price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-orange);
+            margin-bottom: 15px;
+        }
+
+        .product-stock {
+            font-size: 0.85rem;
+            color: var(--success-green);
+            margin-bottom: 15px;
+        }
+
+        .add-to-cart-btn {
+            width: 100%;
+            background: var(--secondary-green);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-to-cart-btn:hover {
+            background: #1B5E20;
+            transform: translateY(-1px);
+        }
+
+        .back-to-categories {
+            background: var(--primary-orange);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .back-to-categories:hover {
+            background: #1B5E20;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: var(--text-muted);
+        }
+
+        .no-products {
+            text-align: center;
+            padding: 50px;
+            color: var(--text-muted);
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--primary-orange);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .no-products {
+            text-align: center;
+            padding: 50px;
+            color: var(--text-muted);
+        }
+
+        .no-products h3 {
+            color: var(--text-dark);
+            margin-bottom: 15px;
+        }
+
+        .no-products p {
+            margin-bottom: 30px;
+        }
+
+        .back-to-categories {
+            background: var(--primary-orange);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .back-to-categories:hover {
+            background: #1B5E20;
+            transform: translateY(-1px);
+        }
+
+        .notification {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: var(--success-green);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index-flipkart.html">
+                <i class="bi bi-basket-fill text-warning me-2"></i>GroceryHub
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index-flipkart.html">
+                            <i class="bi bi-house me-1"></i>Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="category.html">
+                            <i class="bi bi-grid-3x3-gap me-1"></i>Categories
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="contact.html">
+                            <i class="bi bi-telephone me-1"></i>Contact
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="profile.html">
+                            <i class="bi bi-person-circle me-1"></i>Profile
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="orders.html">
+                            <i class="bi bi-box-seam me-1"></i>Orders
+                        </a>
+                    </li>
+                    <li class="nav-item position-relative">
+                        <a class="nav-link" href="cart.html">
+                            <i class="bi bi-cart3 me-1"></i>Cart
+                            <span class="cart-badge" id="cartBadge">0</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Category Selector -->
+    <div class="container mt-4">
+        <div class="category-selector" id="categorySelector">
+            <h2 class="text-center mb-4">
+                <i class="bi bi-grid-3x3-gap text-primary me-2"></i>
+                Choose a Category
+            </h2>
+            <p class="text-center text-muted mb-4">
+                Select a category to browse products
+            </p>
+            
+            <div class="category-grid">
+                <div class="category-card" data-category="Fruits & Vegetables">
+                    <div class="category-icon">
+                        <i class="bi bi-apple"></i>
+                    </div>
+                    <div class="category-name">Fruits & Vegetables</div>
+                    <div class="category-description">Fresh fruits and vegetables</div>
+                </div>
+
+                <div class="category-card" data-category="Dairy & Bakery">
+                    <div class="category-icon">
+                        <i class="bi bi-cup-straw"></i>
+                    </div>
+                    <div class="category-name">Dairy & Bakery</div>
+                    <div class="category-description">Milk, cheese, bread & more</div>
+                </div>
+
+                <div class="category-card" data-category="Staples">
+                    <div class="category-icon">
+                        <i class="bi bi-egg-fried"></i>
+                    </div>
+                    <div class="category-name">Staples</div>
+                    <div class="category-description">Rice, wheat, flour & grains</div>
+                </div>
+
+                <div class="category-card" data-category="Snacks & Beverages">
+                    <div class="category-icon">
+                        <i class="bi bi-cup-hot"></i>
+                    </div>
+                    <div class="category-name">Snacks & Beverages</div>
+                    <div class="category-description">Chips, cookies, drinks & more</div>
+                </div>
+
+                <div class="category-card" data-category="Packaged Foods">
+                    <div class="category-icon">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                    <div class="category-name">Packaged Foods</div>
+                    <div class="category-description">Ready-to-eat meals & packaged items</div>
+                </div>
+
+                <div class="category-card" data-category="Masala & Spices">
+                    <div class="category-icon">
+                        <i class="bi bi-fire"></i>
+                    </div>
+                    <div class="category-name">Masala & Spices</div>
+                    <div class="category-description">Indian spices & seasonings</div>
+                </div>
+
+                <div class="category-card" data-category="Personal Care">
+                    <div class="category-icon">
+                        <i class="bi bi-heart-pulse"></i>
+                    </div>
+                    <div class="category-name">Personal Care</div>
+                    <div class="category-description">Beauty & personal hygiene</div>
+                </div>
+
+                <div class="category-card" data-category="Household & Cleaning">
+                    <div class="category-icon">
+                        <i class="bi bi-house-heart"></i>
+                    </div>
+                    <div class="category-name">Household & Cleaning</div>
+                    <div class="category-description">Cleaning supplies & home essentials</div>
+                </div>
+
+                <div class="category-card" data-category="Baby Care">
+                    <div class="category-icon">
+                        <i class="bi bi-emoji-smile"></i>
+                    </div>
+                    <div class="category-name">Baby Care</div>
+                    <div class="category-description">Baby food, diapers & care products</div>
+                </div>
+
+                <div class="category-card" data-category="Health & Wellness">
+                    <div class="category-icon">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <div class="category-name">Health & Wellness</div>
+                    <div class="category-description">Health supplements & medicines</div>
+                </div>
+
+                <div class="category-card" data-category="Pet Care">
+                    <div class="category-icon">
+                        <i class="bi bi-heart"></i>
+                    </div>
+                    <div class="category-name">Pet Care</div>
+                    <div class="category-description">Pet food & accessories</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Container -->
+        <div class="products-container" id="productsContainer">
+            <div class="products-header">
+                <div>
+                    <h3 id="selectedCategoryName">Products</h3>
+                    <p class="text-muted mb-0" id="selectedCategoryDescription">Browse products in this category</p>
+                </div>
+                <button class="back-to-categories" onclick="backToCategories()">
+                    <i class="bi bi-arrow-left me-2"></i>Back to Categories
+                </button>
+            </div>
+            
+            <div id="productsContent">
+                <div class="loading">
+                    <i class="bi bi-hourglass-split me-2"></i>Loading products...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentCategory = null;
+        let allProducts = [];
+
+        // Search functionality
+        function handleSearch() {
+            const hash = window.location.hash;
+            if (hash.startsWith('#search=')) {
+                const searchTerm = decodeURIComponent(hash.substring(8)); // Remove '#search='
+                
+                if (searchTerm) {
+                    // Hide category selector and show products
+                    document.getElementById('categorySelector').style.display = 'none';
+                    document.getElementById('productsContainer').classList.add('active');
+                    
+                    // Filter products based on search term
+                    const filteredProducts = allProducts.filter(product => 
+                        product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                        product.description.toLowerCase().includes(searchTerm.toLowerCase())
+                    );
+                    
+                    if (filteredProducts.length > 0) {
+                        renderProducts(filteredProducts);
+                        document.querySelector('.products-header h2').textContent = `Search Results for "${searchTerm}"`;
+                        document.querySelector('.products-header p').textContent = `Found ${filteredProducts.length} products`;
+                    } else {
+                        showNoResults(searchTerm);
+                    }
+                }
+            }
+        }
+
+        function showNoResults(searchTerm) {
+            const productsContainer = document.getElementById('productsContainer');
+            productsContainer.innerHTML = `
+                <div class="no-products">
+                    <i class="bi bi-search" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 20px;"></i>
+                    <h3>No products found for "${searchTerm}"</h3>
+                    <p>Try searching with different keywords</p>
+                    <button class="back-to-categories" onclick="clearSearch()">
+                        <i class="bi bi-arrow-left me-2"></i>Back to Categories
+                    </button>
+                </div>
+            `;
+        }
+
+        function clearSearch() {
+            window.location.href = 'category.html';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateAuthUI();
+            updateCartCount();
+            
+            // Check if there's a search term
+            const hash = window.location.hash;
+            if (hash.startsWith('#search=')) {
+                // Load all products first, then handle search
+                loadCategoryProducts().then((products) => {
+                    allProducts = products;
+                    handleSearch();
+                }).catch(() => {
+                    // Fallback to sample products
+                    allProducts = generateAllSampleProducts();
+                    handleSearch();
+                });
+            } else {
+                // Normal category initialization
+                initializeCategoryCards();
+            }
+        });
+
+        function generateAllSampleProducts() {
+            const allSampleProducts = [];
+            const categories = ['Fruits & Vegetables', 'Dairy & Bakery', 'Staples', 'Snacks & Beverages', 'Packaged Foods', 'Masala & Spices', 'Personal Care', 'Household & Cleaning'];
+            
+            categories.forEach(category => {
+                const categoryProducts = generateSampleProducts(category);
+                categoryProducts.forEach(product => {
+                    allSampleProducts.push({
+                        ...product,
+                        id: Math.random().toString(36).substr(2, 9),
+                        imageUrl: `https://picsum.photos/seed/${product.name.replace(/\s+/g, '')}/300/200`
+                    });
+                });
+            });
+            
+            return allSampleProducts;
+        }
+
+        function initializeCategoryCards() {
+            const categoryCards = document.querySelectorAll('.category-card');
+            categoryCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const category = this.dataset.category;
+                    selectCategory(category);
+                });
+            });
+        }
+
+        function selectCategory(categoryName) {
+            currentCategory = categoryName;
+            
+            // Hide category selector and show products
+            document.getElementById('categorySelector').style.display = 'none';
+            document.getElementById('productsContainer').classList.add('active');
+            
+            // Update products header
+            document.getElementById('selectedCategoryName').textContent = categoryName;
+            document.getElementById('selectedCategoryDescription').textContent = `Browse products in ${categoryName}`;
+            
+            // Load products for this category
+            loadCategoryProducts(categoryName);
+        }
+
+        function backToCategories() {
+            // Show category selector and hide products
+            document.getElementById('categorySelector').style.display = 'block';
+            document.getElementById('productsContainer').classList.remove('active');
+            currentCategory = null;
+        }
+
+        async function loadCategoryProducts(categoryName = null) {
+            const productsContent = document.getElementById('productsContent');
+            productsContent.innerHTML = '<div class="loading"><i class="bi bi-hourglass-split me-2"></i>Loading products...</div>';
+            
+            try {
+                // Load all products from API
+                const response = await fetch('http://localhost:8082/api/products');
+                if (response.ok) {
+                    allProducts = await response.json();
+                    
+                    if (categoryName) {
+                        // Filter products by category
+                        const categoryProducts = allProducts.filter(product => 
+                            product.category && product.category.name === categoryName
+                        );
+                        
+                        if (categoryProducts.length > 0) {
+                            renderProducts(categoryProducts);
+                        } else {
+                            // If no products found in database, show sample products
+                            showSampleProducts(categoryName);
+                        }
+                    }
+                    // Return all products for search functionality
+                    return allProducts;
+                } else {
+                    throw new Error('Failed to load products');
+                }
+            } catch (error) {
+                console.error('Error loading products:', error);
+                // Show sample products as fallback
+                if (categoryName) {
+                    showSampleProducts(categoryName);
+                }
+                return generateSampleProducts('Fruits & Vegetables'); // Return sample products for search
+            }
+        }
+
+        function showSampleProducts(categoryName) {
+            const sampleProducts = generateSampleProducts(categoryName);
+            renderProducts(sampleProducts);
+        }
+
+        function generateSampleProducts(categoryName) {
+            const productTemplates = {
+                'Fruits & Vegetables': [
+                    { name: 'Fresh Apples', price: 120, description: 'Crispy and sweet red apples', stock: 50 },
+                    { name: 'Organic Tomatoes', price: 40, description: 'Fresh organic tomatoes', stock: 30 },
+                    { name: 'Green Spinach', price: 25, description: 'Fresh green spinach leaves', stock: 40 },
+                    { name: 'Fresh Carrots', price: 35, description: 'Crunchy orange carrots', stock: 60 }
+                ],
+                'Dairy & Bakery': [
+                    { name: 'Fresh Milk', price: 55, description: 'Pure farm fresh milk', stock: 20 },
+                    { name: 'White Bread', price: 35, description: 'Soft white bread loaf', stock: 25 },
+                    { name: 'Butter', price: 120, description: 'Creamy butter pack', stock: 15 },
+                    { name: 'Cottage Cheese', price: 80, description: 'Fresh paneer', stock: 18 }
+                ],
+                'Staples': [
+                    { name: 'Basmati Rice', price: 150, description: 'Premium basmati rice', stock: 50 },
+                    { name: 'Whole Wheat Flour', price: 45, description: 'Chakki fresh atta', stock: 40 },
+                    { name: 'Sugar', price: 40, description: 'Refined white sugar', stock: 60 },
+                    { name: 'Cooking Oil', price: 110, description: 'Refined sunflower oil', stock: 25 }
+                ],
+                'Snacks & Beverages': [
+                    { name: 'Potato Chips', price: 20, description: 'Crispy potato chips', stock: 80 },
+                    { name: 'Cola Drink', price: 25, description: 'Refreshing cola', stock: 100 },
+                    { name: 'Chocolate Cookies', price: 30, description: 'Delicious chocolate cookies', stock: 45 },
+                    { name: 'Green Tea', price: 85, description: 'Premium green tea', stock: 30 }
+                ],
+                'Packaged Foods': [
+                    { name: 'Instant Noodles', price: 15, description: 'Quick and tasty noodles', stock: 120 },
+                    { name: 'Pasta', price: 40, description: 'Italian pasta', stock: 35 },
+                    { name: 'Tomato Sauce', price: 35, description: 'Fresh tomato sauce', stock: 40 },
+                    { name: 'Ready to Eat Curry', price: 55, description: 'Delicious ready curry', stock: 25 }
+                ],
+                'Masala & Spices': [
+                    { name: 'Turmeric Powder', price: 45, description: 'Pure turmeric powder', stock: 30 },
+                    { name: 'Red Chili Powder', price: 35, description: 'Spicy red chili', stock: 40 },
+                    { name: 'Garam Masala', price: 55, description: 'Authentic garam masala', stock: 25 },
+                    { name: 'Cumin Seeds', price: 40, description: 'Aromatic cumin seeds', stock: 35 }
+                ],
+                'Personal Care': [
+                    { name: 'Face Wash', price: 85, description: 'Gentle face wash', stock: 20 },
+                    { name: 'Shampoo', price: 120, description: 'Hair care shampoo', stock: 25 },
+                    { name: 'Toothpaste', price: 45, description: 'Fresh toothpaste', stock: 50 },
+                    { name: 'Soap', price: 25, description: 'Bathing soap', stock: 60 }
+                ],
+                'Household & Cleaning': [
+                    { name: 'Detergent Powder', price: 65, description: 'Laundry detergent', stock: 30 },
+                    { name: 'Dish Soap', price: 35, description: 'Dish cleaning liquid', stock: 40 },
+                    { name: 'Floor Cleaner', price: 45, description: 'Floor cleaning solution', stock: 25 },
+                    { name: 'Kitchen Towels', price: 55, description: 'Paper kitchen towels', stock: 35 }
+                ],
+                'Baby Care': [
+                    { name: 'Baby Diapers', price: 299, description: 'Comfortable baby diapers', stock: 15 },
+                    { name: 'Baby Soap', price: 45, description: 'Gentle baby soap', stock: 20 },
+                    { name: 'Baby Shampoo', price: 55, description: 'No tears baby shampoo', stock: 18 },
+                    { name: 'Baby Powder', price: 35, description: 'Soft baby powder', stock: 25 }
+                ],
+                'Health & Wellness': [
+                    { name: 'Vitamin C', price: 245, description: 'Vitamin C supplement', stock: 12 },
+                    { name: 'Honey', price: 185, description: 'Pure natural honey', stock: 20 },
+                    { name: 'Green Tea Bags', price: 95, description: 'Green tea bags', stock: 30 },
+                    { name: 'Protein Powder', price: 450, description: 'Whey protein powder', stock: 8 }
+                ],
+                'Pet Care': [
+                    { name: 'Dog Food', price: 185, description: 'Nutritious dog food', stock: 15 },
+                    { name: 'Cat Food', price: 165, description: 'Premium cat food', stock: 12 },
+                    { name: 'Pet Shampoo', price: 75, description: 'Gentle pet shampoo', stock: 20 },
+                    { name: 'Pet Toys', price: 45, description: 'Fun pet toys', stock: 25 }
+                ]
+            };
+
+            const templates = productTemplates[categoryName] || productTemplates['Fruits & Vegetables'];
+            
+            return templates.map((template, index) => ({
+                id: index + 1,
+                name: template.name,
+                description: template.description,
+                price: template.price,
+                imageUrl: `https://picsum.photos/seed/${template.name.replace(/\s+/g, '')}/300/200`,
+                stockQuantity: template.stock,
+                isAvailable: true,
+                category: { name: categoryName }
+            }));
+        }
+
+        function renderProducts(products) {
+            const productsContent = document.getElementById('productsContent');
+            
+            if (products.length === 0) {
+                productsContent.innerHTML = `
+                    <div class="no-products">
+                        <i class="bi bi-inbox me-2"></i>
+                        No products found in this category.
+                    </div>
+                `;
+                return;
+            }
+
+            const productsHTML = products.map(product => `
+                <div class="product-card">
+                    <img src="${product.imageUrl}" alt="${product.name}" class="product-image">
+                    <div class="product-info">
+                        <h5 class="product-name">${product.name}</h5>
+                        <p class="product-description">${product.description}</p>
+                        <div class="product-price">₹${product.price.toFixed(2)}</div>
+                        <div class="product-stock">
+                            <i class="bi bi-check-circle me-1"></i>
+                            ${product.stockQuantity} in stock
+                        </div>
+                        <button class="add-to-cart-btn" onclick="addToCart(${JSON.stringify(product).replace(/"/g, '&quot;')})">
+                            <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            productsContent.innerHTML = `<div class="products-grid">${productsHTML}</div>`;
+        }
+
+        function addToCart(product) {
+            console.log('addToCart called with:', product);
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            console.log('Current cart:', cart);
+            
+            // Check if product already in cart
+            const existingItem = cart.find(item => item.id === product.id);
+            console.log('Existing item:', existingItem);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+                console.log('Updated existing item quantity to:', existingItem.quantity);
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    quantity: 1,
+                    imageUrl: product.imageUrl
+                });
+                console.log('Added new item to cart');
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            console.log('Cart saved to localStorage');
+            updateCartCount();
+            showNotification(`${product.name} added to cart!`);
+            console.log('Notification shown');
+        }
+
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            console.log('Updating cart count:', { cart, totalItems });
+            const cartBadge = document.getElementById('cartBadge');
+            if (cartBadge) {
+                cartBadge.textContent = totalItems;
+                console.log('Cart badge updated to:', totalItems);
+            } else {
+                console.error('Cart badge element not found!');
+            }
+        }
+
+        function showNotification(message) {
+            console.log('showNotification called with:', message);
+            const notification = document.getElementById('notification');
+            if (notification) {
+                notification.textContent = message;
+                notification.style.display = 'block';
+                console.log('Notification displayed');
+                
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                    console.log('Notification hidden');
+                }, 3000);
+            } else {
+                console.error('Notification element not found!');
+            }
+        }
+
+        function updateAuthUI() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            // Update auth UI based on user login status
+        }
+    </script>
+</body>
+</html>

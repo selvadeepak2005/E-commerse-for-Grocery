@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - GroceryHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #28a745;
+            --secondary-color: #20c997;
+            --accent-color: #ffc107;
+            --danger-color: #dc3545;
+            --text-dark: #212529;
+            --bg-light: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-light);
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(135deg, var(--text-dark) 0%, #343a40 100%);
+            color: white;
+            padding: 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .sidebar-item {
+            display: block;
+            padding: 15px 25px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .sidebar-item:hover, .sidebar-item.active {
+            background: rgba(255,255,255,0.1);
+            padding-left: 30px;
+        }
+
+        .sidebar-item i {
+            margin-right: 10px;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .content-header {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stats-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .stats-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stats-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .products-table {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-action {
+            padding: 5px 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.8rem;
+        }
+
+        .btn-edit {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-delete {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .currency-input {
+            position: relative;
+        }
+
+        .currency-input::before {
+            content: '₹';
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            font-weight: bold;
+        }
+
+        .currency-input input {
+            padding-left: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h4><i class="bi bi-gear-fill me-2"></i>Admin Panel</h4>
+            </div>
+            <div class="sidebar-menu">
+                <button class="sidebar-item active" onclick="showSection('dashboard')">
+                    <i class="bi bi-speedometer2"></i>Dashboard
+                </button>
+                <button class="sidebar-item" onclick="showSection('products')">
+                    <i class="bi bi-box-seam"></i>Products
+                </button>
+                <button class="sidebar-item" onclick="showSection('categories')">
+                    <i class="bi bi-grid-3x3-gap"></i>Categories
+                </button>
+                <button class="sidebar-item" onclick="showSection('orders')">
+                    <i class="bi bi-receipt"></i>Orders
+                </button>
+                <button class="sidebar-item" onclick="showSection('users')">
+                    <i class="bi bi-people"></i>Users
+                </button>
+                <button class="sidebar-item" onclick="logout()">
+                    <i class="bi bi-box-arrow-right"></i>Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Dashboard Section -->
+            <div id="dashboardSection" class="content-section">
+                <div class="content-header">
+                    <h2><i class="bi bi-speedometer2 me-2"></i>Dashboard Overview</h2>
+                    <p class="text-muted mb-0">Manage your grocery store efficiently</p>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="stats-card">
+                            <i class="bi bi-box-seam stats-icon text-primary"></i>
+                            <div class="stats-number" id="totalProducts">0</div>
+                            <div class="stats-label">Total Products</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="stats-card">
+                            <i class="bi bi-grid-3x3-gap stats-icon text-success"></i>
+                            <div class="stats-number" id="totalCategories">0</div>
+                            <div class="stats-label">Categories</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="stats-card">
+                            <i class="bi bi-receipt stats-icon text-warning"></i>
+                            <div class="stats-number" id="totalOrders">0</div>
+                            <div class="stats-label">Total Orders</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="stats-card">
+                            <i class="bi bi-people stats-icon text-info"></i>
+                            <div class="stats-number" id="totalUsers">0</div>
+                            <div class="stats-label">Total Users</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Recent Orders</h5>
+                            </div>
+                            <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                                <div id="recentOrdersList">
+                                    <!-- Orders will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header bg-warning text-dark">
+                                <h5 class="mb-0"><i class="bi bi-star me-2"></i>Top Products</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="topProductsList">
+                                    <!-- Top products will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Section -->
+            <div id="productsSection" class="content-section" style="display: none;">
+                <div class="content-header">
+                    <h2><i class="bi bi-box-seam me-2"></i>Product Management</h2>
+                    <p class="text-muted mb-0">Add, edit, and manage your product inventory</p>
+                    <button class="btn btn-primary-custom float-end" onclick="showAddProductForm()">
+                        <i class="bi bi-plus-circle me-2"></i>Add Product
+                    </button>
+                </div>
+
+                <div class="products-table">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Image</th>
+                                        <th>Name</th>
+                                        <th>Category</th>
+                                        <th>Price (₹)</th>
+                                        <th>Stock</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productsTableBody">
+                                    <!-- Products will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add/Edit Product Form -->
+                <div id="productFormSection" class="form-card" style="display: none;">
+                    <h3 class="mb-4" id="productFormTitle">Add New Product</h3>
+                    <form id="productForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Product Name</label>
+                                <input type="text" class="form-control" id="productName" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Category</label>
+                                <select class="form-control" id="productCategory" required>
+                                    <option value="">Select Category</option>
+                                    <option value="1">Fresh Fruits</option>
+                                    <option value="2">Vegetables</option>
+                                    <option value="3">Dairy Products</option>
+                                    <option value="4">Grains & Cereals</option>
+                                    <option value="5">Snacks & Beverages</option>
+                                    <option value="6">Personal Care</option>
+                                    <option value="7">Household</option>
+                                    <option value="8">Spices & Masala</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" id="productDescription" rows="3" required></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Price (₹)</label>
+                                <div class="currency-input">
+                                    <input type="number" class="form-control" id="productPrice" step="0.01" min="0" required>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Stock Quantity</label>
+                                <input type="number" class="form-control" id="productStock" min="0" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Status</label>
+                                <select class="form-control" id="productStatus" required>
+                                    <option value="true">Available</option>
+                                    <option value="false">Out of Stock</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Image URL</label>
+                            <input type="url" class="form-control" id="productImage" placeholder="https://example.com/image.jpg">
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary-custom">
+                                <i class="bi bi-check-circle me-2"></i>Save Product
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="hideProductForm()">
+                                <i class="bi bi-x-circle me-2"></i>Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Categories Section -->
+            <div id="categoriesSection" class="content-section" style="display: none;">
+                <div class="content-header">
+                    <h2><i class="bi bi-grid-3x3-gap me-2"></i>Category Management</h2>
+                    <p class="text-muted mb-0">Manage product categories</p>
+                    <button class="btn btn-primary-custom float-end" onclick="showAddCategoryForm()">
+                        <i class="bi bi-plus-circle me-2"></i>Add Category
+                    </button>
+                </div>
+
+                <div class="products-table">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Description</th>
+                                        <th>Products Count</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="categoriesTableBody">
+                                    <!-- Categories will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders Section -->
+            <div id="ordersSection" class="content-section" style="display: none;">
+                <div class="content-header">
+                    <h2><i class="bi bi-receipt me-2"></i>Order Management</h2>
+                    <p class="text-muted mb-0">View and manage customer orders</p>
+                </div>
+
+                <div class="products-table">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Order #</th>
+                                        <th>Customer</th>
+                                        <th>Date</th>
+                                        <th>Total (₹)</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ordersTableBody">
+                                    <!-- Orders will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Section -->
+            <div id="usersSection" class="content-section" style="display: none;">
+                <div class="content-header">
+                    <h2><i class="bi bi-people me-2"></i>User Management</h2>
+                    <p class="text-muted mb-0">View and manage customer accounts</p>
+                </div>
+
+                <div class="products-table">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Role</th>
+                                        <th>Registered</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersTableBody">
+                                    <!-- Users will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div class="modal fade" id="adminLoginModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-shield-lock me-2"></i>Admin Login
+                    </h5>
+                </div>
+                <div class="modal-body">
+                    <form id="adminLoginForm">
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="adminEmail" value="admin@grocery.com" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" id="adminPassword" value="admin123" required>
+                        </div>
+                        <button type="submit" class="btn btn-dark w-100">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Login to Admin Panel
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/unified-admin.js"></script>
+    <script>
+        let currentSection = 'dashboard';
+        let products = [];
+        let categories = [];
+        let orders = [];
+        let users = [];
+        let editingProductId = null;
+
+        // Initialize admin panel
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAdminAuth();
+        });
+
+        function checkAdminAuth() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser || currentUser.role !== 'ADMIN') {
+                // Show login modal
+                const modal = new bootstrap.Modal(document.getElementById('adminLoginModal'));
+                modal.show();
+                
+                // Hide admin content
+                document.querySelector('.admin-container').style.display = 'none';
+            } else {
+                loadDashboardData();
+            }
+        }
+
+        // Handle admin login form
+        document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('adminEmail').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            // Check admin credentials
+            if (email === 'admin@grocery.com' && password === 'admin123') {
+                // Set admin user in localStorage
+                const adminUser = {
+                    id: 0,
+                    firstName: 'Admin',
+                    lastName: 'User',
+                    email: 'admin@grocery.com',
+                    role: 'ADMIN'
+                };
+                localStorage.setItem('currentUser', JSON.stringify(adminUser));
+                
+                // Hide login modal
+                bootstrap.Modal.getInstance(document.getElementById('adminLoginModal')).hide();
+                
+                // Show admin content
+                document.querySelector('.admin-container').style.display = 'flex';
+                
+                // Load dashboard data
+                loadDashboardData();
+                
+                alert('Admin login successful!');
+            } else {
+                alert('Invalid credentials! Please try again.');
+                document.getElementById('adminPassword').value = '';
+            }
+        });
+
+        function loadDashboardData() {
+            loadProducts();
+            loadCategories();
+            loadOrders();
+            loadUsers();
+            updateDashboardStats();
+        }
+
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(sec => {
+                sec.style.display = 'none';
+            });
+            
+            // Remove active class from all sidebar items
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(section + 'Section').style.display = 'block';
+            
+            // Add active class to clicked sidebar item
+            event.target.classList.add('active');
+            
+            currentSection = section;
+        }
+
+        function loadProducts() {
+            products = adminProducts;
+            renderProductsTable();
+        }
+
+        function renderProductsTable() {
+            const tbody = document.getElementById('productsTableBody');
+            tbody.innerHTML = products.map(product => `
+                <tr>
+                    <td>
+                        <img src="${product.image}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 5px;">
+                    </td>
+                    <td>${product.name}</td>
+                    <td>${product.category}</td>
+                    <td>₹${product.price}</td>
+                    <td>${product.stock}</td>
+                    <td>
+                        <span class="badge ${product.status ? 'bg-success' : 'bg-danger'}">
+                            ${product.status ? 'Available' : 'Out of Stock'}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="btn-action btn-edit" onclick="editProduct(${product.id})">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn-action btn-delete" onclick="deleteProduct(${product.id})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function loadCategories() {
+            categories = [
+                { id: 1, name: 'Fresh Fruits', description: 'Seasonal and fresh fruits', productCount: 45 },
+                { id: 2, name: 'Vegetables', description: 'Fresh and organic vegetables', productCount: 38 },
+                { id: 3, name: 'Dairy Products', description: 'Milk, cheese, yogurt & more', productCount: 28 },
+                { id: 4, name: 'Grains & Cereals', description: 'Rice, wheat, oats & more', productCount: 32 },
+                { id: 5, name: 'Snacks & Beverages', description: 'Chips, drinks & more', productCount: 56 },
+                { id: 6, name: 'Personal Care', description: 'Beauty and personal care', productCount: 23 },
+                { id: 7, name: 'Household', description: 'Cleaning and essentials', productCount: 41 },
+                { id: 8, name: 'Spices & Masala', description: 'Indian spices and masalas', productCount: 67 }
+            ];
+            
+            renderCategoriesTable();
+        }
+
+        function renderCategoriesTable() {
+            const tbody = document.getElementById('categoriesTableBody');
+            tbody.innerHTML = categories.map(category => `
+                <tr>
+                    <td>${category.name}</td>
+                    <td>${category.description}</td>
+                    <td>${category.productCount}</td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="btn-action btn-edit" onclick="editCategory(${category.id})">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn-action btn-delete" onclick="deleteCategory(${category.id})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function loadOrders() {
+            orders = JSON.parse(localStorage.getItem('orders')) || [];
+            renderOrdersTable();
+        }
+
+        function renderOrdersTable() {
+            const tbody = document.getElementById('ordersTableBody');
+            tbody.innerHTML = orders.map(order => `
+                <tr>
+                    <td>${order.orderNumber}</td>
+                    <td>${order.customerName || 'Guest User'}</td>
+                    <td>${new Date(order.orderDate).toLocaleDateString()}</td>
+                    <td>₹${order.total.toFixed(2)}</td>
+                    <td>
+                        <span class="badge bg-${getStatusColor(order.status)}">${order.status}</span>
+                    </td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="btn-action btn-edit" onclick="viewOrderDetail(${order.id})">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function loadUsers() {
+            users = [
+                {
+                    id: 1,
+                    name: 'John Doe',
+                    email: 'john@example.com',
+                    phone: '+91 98765 43210',
+                    role: 'USER',
+                    registeredDate: '2024-01-15'
+                },
+                {
+                    id: 2,
+                    name: 'Jane Smith',
+                    email: 'jane@example.com',
+                    phone: '+91 87654 32109',
+                    role: 'USER',
+                    registeredDate: '2024-01-20'
+                }
+            ];
+            
+            renderUsersTable();
+        }
+
+        function renderUsersTable() {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.phone}</td>
+                    <td>
+                        <span class="badge ${user.role === 'ADMIN' ? 'bg-danger' : 'bg-primary'}">${user.role}</span>
+                    </td>
+                    <td>${new Date(user.registeredDate).toLocaleDateString()}</td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="btn-action btn-delete" onclick="deleteUser(${user.id})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateDashboardStats() {
+            document.getElementById('totalProducts').textContent = products.length;
+            document.getElementById('totalCategories').textContent = categories.length;
+            document.getElementById('totalOrders').textContent = orders.length;
+            document.getElementById('totalUsers').textContent = users.length;
+            
+            // Update recent orders
+            const recentOrdersList = document.getElementById('recentOrdersList');
+            recentOrdersList.innerHTML = orders.slice(0, 5).map(order => `
+                <div class="d-flex justify-content-between align-items-center p-2 border-bottom">
+                    <div>
+                        <strong>${order.orderNumber}</strong>
+                        <div class="text-muted small">${new Date(order.orderDate).toLocaleDateString()}</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="text-success">₹${order.total.toFixed(2)}</div>
+                        <span class="badge bg-${getStatusColor(order.status)}">${order.status}</span>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Update top products
+            const topProductsList = document.getElementById('topProductsList');
+            const productCounts = {};
+            orders.forEach(order => {
+                order.items.forEach(item => {
+                    productCounts[item.name] = (productCounts[item.name] || 0) + item.quantity;
+                });
+            });
+            
+            const topProducts = Object.entries(productCounts)
+                .sort(([,a], [,b]) => b - a)
+                .slice(0, 5);
+            
+            topProductsList.innerHTML = topProducts.map(([name, count], index) => `
+                <div class="d-flex justify-content-between align-items-center p-2 ${index !== 4 ? 'border-bottom' : ''}">
+                    <span>${index + 1}. ${name}</span>
+                    <span class="badge bg-primary">${count} sold</span>
+                </div>
+            `).join('');
+        }
+
+        function getStatusColor(status) {
+            const colorMap = {
+                'PENDING': 'warning',
+                'CONFIRMED': 'info',
+                'PREPARING': 'primary',
+                'OUT_FOR_DELIVERY': 'secondary',
+                'DELIVERED': 'success',
+                'CANCELLED': 'danger'
+            };
+            return colorMap[status] || 'secondary';
+        }
+
+        function showAddProductForm() {
+            document.getElementById('productFormSection').style.display = 'block';
+            document.getElementById('productFormTitle').textContent = 'Add New Product';
+            document.getElementById('productForm').reset();
+            editingProductId = null;
+        }
+
+        function hideProductForm() {
+            document.getElementById('productFormSection').style.display = 'none';
+        }
+
+        function editProduct(productId) {
+            const product = products.find(p => p.id === productId);
+            if (product) {
+                document.getElementById('productFormSection').style.display = 'block';
+                document.getElementById('productFormTitle').textContent = 'Edit Product';
+                
+                document.getElementById('productName').value = product.name;
+                document.getElementById('productCategory').value = product.category;
+                document.getElementById('productDescription').value = product.description;
+                document.getElementById('productPrice').value = product.price;
+                document.getElementById('productStock').value = product.stock;
+                document.getElementById('productStatus').value = product.status;
+                document.getElementById('productImage').value = product.image;
+                
+                editingProductId = productId;
+            }
+        }
+
+        function deleteProduct(productId) {
+            if (confirm('Are you sure you want to delete this product?')) {
+                products = products.filter(p => p.id !== productId);
+                renderProductsTable();
+                updateDashboardStats();
+                alert('Product deleted successfully!');
+            }
+        }
+
+        // Handle product form submission
+        document.getElementById('productForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const productData = {
+                name: document.getElementById('productName').value,
+                category: document.getElementById('productCategory').options[document.getElementById('productCategory').selectedIndex].text,
+                description: document.getElementById('productDescription').value,
+                price: parseFloat(document.getElementById('productPrice').value),
+                stock: parseInt(document.getElementById('productStock').value),
+                status: document.getElementById('productStatus').value === 'true',
+                image: document.getElementById('productImage').value || 'https://via.placeholder.com/50x50?text=Product',
+                categoryId: parseInt(document.getElementById('productCategory').value)
+            };
+            
+            if (editingProductId) {
+                // Update existing product
+                updateProduct(editingProductId, productData);
+                alert('Product updated successfully!');
+            } else {
+                // Add new product
+                addProduct(productData);
+                alert('Product added successfully!');
+            }
+            
+            renderProductsTable();
+            updateDashboardStats();
+            hideProductForm();
+        });
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'index-new.html';
+        }
+    </script>
+</body>
+</html>

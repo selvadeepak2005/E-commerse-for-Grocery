@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Categories - GroceryHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .category-hero {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 80px 0 40px;
+        }
+        .category-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .category-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        .category-icon {
+            font-size: 3rem;
+            color: #28a745;
+            padding: 2rem;
+        }
+        .category-card .card-img-top {
+            background: linear-gradient(45deg, #f8f9fa 0%, #e9ecef 100%);
+            height: 150px;
+        }
+        .product-count {
+            background: #28a745;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+        }
+        .featured-categories {
+            background: #f8f9fa;
+            padding: 60px 0;
+        }
+        .category-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="index.html">
+                <i class="bi bi-basket-fill text-warning"></i> GroceryHub
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="categories.html">Categories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html#products">Products</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html#contact">Contact</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center">
+                    <button class="btn btn-outline-light me-2" onclick="showLoginModal()">
+                        <i class="bi bi-person-circle"></i> Login
+                    </button>
+                    <button class="btn btn-warning" onclick="showSignupModal()">
+                        <i class="bi bi-person-plus"></i> Sign Up
+                    </button>
+                    <button class="btn btn-light ms-2 position-relative" onclick="showCart()">
+                        <i class="bi bi-cart3"></i> Cart
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cartCount">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="category-hero">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="display-4 fw-bold mb-3">Browse Categories</h1>
+                    <p class="lead mb-4">Explore our wide range of grocery categories and find everything you need</p>
+                    <div class="d-flex gap-3">
+                        <div class="text-center">
+                            <h3 class="fw-bold" id="totalCategories">0</h3>
+                            <p class="mb-0">Total Categories</p>
+                        </div>
+                        <div class="text-center">
+                            <h3 class="fw-bold" id="totalProducts">0</h3>
+                            <p class="mb-0">Total Products</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="text-center">
+                        <i class="bi bi-grid-3x3-gap" style="font-size: 8rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Search and Filter Section -->
+    <section class="py-4 bg-light">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" id="categorySearch" placeholder="Search categories...">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-success" onclick="sortCategories('name')">
+                            <i class="bi bi-sort-alpha-down"></i> Sort by Name
+                        </button>
+                        <button class="btn btn-outline-success" onclick="sortCategories('products')">
+                            <i class="bi bi-sort-numeric-down"></i> Sort by Products
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- All Categories Section -->
+    <section class="featured-categories">
+        <div class="container">
+            <h2 class="text-center mb-5">All Categories</h2>
+            <div class="row" id="allCategoriesGrid">
+                <!-- Categories will be loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Category Details Modal -->
+    <div class="modal fade" id="categoryModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="categoryModalTitle">Category Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <i id="categoryModalIcon" class="bi bi-basket" style="font-size: 4rem; color: #28a745;"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <h4 id="categoryModalName"></h4>
+                            <p id="categoryModalDescription"></p>
+                            <div class="category-stats">
+                                <span class="product-count" id="categoryProductCount">0 products</span>
+                                <button class="btn btn-success" onclick="viewCategoryProducts()">
+                                    <i class="bi bi-eye"></i> View Products
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal (from main page) -->
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">Login to Your Account</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" name="password" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Login</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Modal (from main page) -->
+    <div class="modal fade" id="signupModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">Create New Account</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="signupForm">
+                        <div class="mb-3">
+                            <label class="form-label">First Name</label>
+                            <input type="text" class="form-control" name="firstName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control" name="lastName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="tel" class="form-control" name="phoneNumber" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Address</label>
+                            <textarea class="form-control" name="address" rows="2" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" name="password" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control" name="confirmPassword" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Sign Up</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // API Base URL (same as in app.js)
+        const API_BASE_URL = 'http://localhost:8082/api';
+        
+        let allCategories = [];
+        let currentCategory = null;
+
+        // Load categories on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAllCategories();
+            setupCategoryPageListeners();
+        });
+
+        // Setup category page specific listeners
+        function setupCategoryPageListeners() {
+            document.getElementById('categorySearch').addEventListener('input', filterCategories);
+        }
+
+        // Load all categories
+        async function loadAllCategories() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/products/categories`);
+                allCategories = await response.json();
+                
+                // If API fails, use mock data
+                if (!allCategories || allCategories.length === 0) {
+                    allCategories = [
+                        { id: 1, name: 'Fruits', description: 'Fresh and seasonal fruits', icon: 'bi-apple', productCount: 45 },
+                        { id: 2, name: 'Vegetables', description: 'Fresh vegetables and greens', icon: 'bi-carrot', productCount: 38 },
+                        { id: 3, name: 'Dairy Products', description: 'Milk, cheese, yogurt, and other dairy products', icon: 'bi-cup-straw', productCount: 28 },
+                        { id: 4, name: 'Grains & Cereals', description: 'Rice, wheat, oats, and other grains', icon: 'bi-egg-fried', productCount: 32 },
+                        { id: 5, name: 'Snacks', description: 'Chips, cookies, nuts, and other snack items', icon: 'bi-cookie', productCount: 56 },
+                        { id: 6, name: 'Beverages', description: 'Juices, soft drinks, tea, and coffee', icon: 'bi-cup', productCount: 41 },
+                        { id: 7, name: 'Spices & Herbs', description: 'Spices, herbs, and seasonings for cooking', icon: 'bi-flower1', productCount: 67 },
+                        { id: 8, name: 'Cleaning Supplies', description: 'Household cleaning and hygiene products', icon: 'bi-soap', productCount: 23 }
+                    ];
+                }
+                
+                renderAllCategories();
+                updateStats();
+            } catch (error) {
+                console.error('Error loading categories:', error);
+                // Use mock data as fallback
+                allCategories = [
+                    { id: 1, name: 'Fruits', description: 'Fresh and seasonal fruits', icon: 'bi-apple', productCount: 45 },
+                    { id: 2, name: 'Vegetables', description: 'Fresh vegetables and greens', icon: 'bi-carrot', productCount: 38 }
+                ];
+                renderAllCategories();
+                updateStats();
+            }
+        }
+
+        // Render all categories
+        function renderAllCategories() {
+            const categoriesGrid = document.getElementById('allCategoriesGrid');
+            categoriesGrid.innerHTML = allCategories.map(category => `
+                <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                    <div class="card category-card h-100" onclick="showCategoryDetails(${category.id})">
+                        <div class="card-img-top d-flex align-items-center justify-content-center">
+                            <i class="bi ${category.icon || 'bi-basket'} category-icon"></i>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">${category.name}</h5>
+                            <p class="card-text text-muted">${category.description || 'Shop fresh ' + category.name.toLowerCase()}</p>
+                            <div class="category-stats">
+                                <span class="product-count">${category.productCount || Math.floor(Math.random() * 50) + 10} products</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update statistics
+        function updateStats() {
+            document.getElementById('totalCategories').textContent = allCategories.length;
+            const totalProducts = allCategories.reduce((sum, cat) => sum + (cat.productCount || 0), 0);
+            document.getElementById('totalProducts').textContent = totalProducts || Math.floor(Math.random() * 300) + 100;
+        }
+
+        // Filter categories
+        function filterCategories() {
+            const searchTerm = document.getElementById('categorySearch').value.toLowerCase();
+            const filteredCategories = allCategories.filter(category => 
+                category.name.toLowerCase().includes(searchTerm) || 
+                (category.description && category.description.toLowerCase().includes(searchTerm))
+            );
+            
+            const categoriesGrid = document.getElementById('allCategoriesGrid');
+            if (filteredCategories.length === 0) {
+                categoriesGrid.innerHTML = '<div class="col-12 text-center"><p>No categories found matching your search.</p></div>';
+            } else {
+                categoriesGrid.innerHTML = filteredCategories.map(category => `
+                    <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                        <div class="card category-card h-100" onclick="showCategoryDetails(${category.id})">
+                            <div class="card-img-top d-flex align-items-center justify-content-center">
+                                <i class="bi ${category.icon || 'bi-basket'} category-icon"></i>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">${category.name}</h5>
+                                <p class="card-text text-muted">${category.description || 'Shop fresh ' + category.name.toLowerCase()}</p>
+                                <div class="category-stats">
+                                    <span class="product-count">${category.productCount || Math.floor(Math.random() * 50) + 10} products</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Sort categories
+        function sortCategories(sortBy) {
+            if (sortBy === 'name') {
+                allCategories.sort((a, b) => a.name.localeCompare(b.name));
+            } else if (sortBy === 'products') {
+                allCategories.sort((a, b) => (b.productCount || 0) - (a.productCount || 0));
+            }
+            renderAllCategories();
+        }
+
+        // Show category details
+        function showCategoryDetails(categoryId) {
+            currentCategory = allCategories.find(cat => cat.id === categoryId);
+            if (currentCategory) {
+                document.getElementById('categoryModalTitle').textContent = currentCategory.name;
+                document.getElementById('categoryModalName').textContent = currentCategory.name;
+                document.getElementById('categoryModalDescription').textContent = currentCategory.description || 'Shop fresh ' + currentCategory.name.toLowerCase();
+                document.getElementById('categoryModalIcon').className = `bi ${currentCategory.icon || 'bi-basket'}`;
+                document.getElementById('categoryProductCount').textContent = `${currentCategory.productCount || Math.floor(Math.random() * 50) + 10} products`;
+                
+                const modal = new bootstrap.Modal(document.getElementById('categoryModal'));
+                modal.show();
+            }
+        }
+
+        // View products for category
+        function viewCategoryProducts() {
+            if (currentCategory) {
+                window.location.href = `index.html#products?category=${currentCategory.id}`;
+            }
+        }
+    </script>
+</body>
+</html>
